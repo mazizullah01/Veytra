@@ -84,6 +84,7 @@ export default function AddToCart({ product }: { product: Product }) {
           </button>
         </div>
       </div>
+{/* Add to cart action and display validation errors if any. */}
 
       <div className="pdp__actions">
         <button type="button" className="btn btn--solid" onClick={handleAdd}>
