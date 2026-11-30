@@ -266,7 +266,7 @@ export default function ProfilePage() {
           <section className="dash">
             <header className="dash__head">
               <h1>Dashboard</h1>
-              <p>Welcome back, {displayName.charAt(0).toUpperCase() + displayName.slice(1)}. Manage your shopping experience.</p>
+              <p>Welcome back, Admin. Manage your shopping experience.</p>
             </header>
             {pending ? (
               <div className="loader" />
