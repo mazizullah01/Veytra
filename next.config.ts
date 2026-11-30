@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   images: {
     // Remote images are served unoptimized-by-third-party but optimized by Next.
     // Only hosts declared here may be used with next/image.
