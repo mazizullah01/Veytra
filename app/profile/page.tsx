@@ -17,6 +17,7 @@ import {
   SearchIcon,
   SettingsIcon,
   ShieldIcon,
+  TruckIcon,
   UserIcon,
 } from "@/components/Icons";
 import { adminFetch } from "@/lib/admin-client";
@@ -45,6 +46,16 @@ function placedLabel(iso: string) {
   return `Placed on ${date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
 }
 
+function dashboardDate(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function padCount(value: number) {
+  return String(value).padStart(2, "0");
+}
+
 function orderPill(order: Order) {
   if (order.payment_status === "refunded") return { label: "Refunded", tone: "refunded" };
   if (order.status === "cancelled" || order.status === "canceled") return { label: "Cancelled", tone: "cancelled" };
@@ -70,7 +81,7 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [tab, setTab] = useState<Tab>("orders");
+  const [tab, setTab] = useState<Tab>("dashboard");
   const [query, setQuery] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [returnOrderId, setReturnOrderId] = useState<string | null>(null);
@@ -193,10 +204,7 @@ export default function ProfilePage() {
           <span className="account-nav__avatar" aria-hidden>
             <UserIcon size={18} />
           </span>
-          <div>
-            <strong>{displayName}</strong>
-            <p className="muted">{user.email}</p>
-          </div>
+          <strong>{displayName}</strong>
         </div>
         <nav className="account-nav__list">
           <button
@@ -255,14 +263,84 @@ export default function ProfilePage() {
 
       <div className="account-main">
         {tab === "dashboard" && (
-          <section className="orders-page">
-            <div className="orders-head">
-              <div>
-                <h1>Dashboard</h1>
-                <p>Track, manage and view your orders.</p>
-              </div>
-            </div>
-            <p className="muted">{pending ? "Loading your orders…" : `${orders.length} order${orders.length === 1 ? "" : "s"}.`}</p>
+          <section className="dash">
+            <header className="dash__head">
+              <h1>Dashboard</h1>
+              <p>Welcome back, {displayName.charAt(0).toUpperCase() + displayName.slice(1)}. Manage your shopping experience.</p>
+            </header>
+            {pending ? (
+              <div className="loader" />
+            ) : (
+              <>
+                <div className="dash-stats">
+                  <article className="dash-stat">
+                    <BagIcon size={18} />
+                    <span>Total orders</span>
+                    <strong>{padCount(orders.length)}</strong>
+                  </article>
+                  <article className="dash-stat">
+                    <TruckIcon size={18} />
+                    <span>Active orders</span>
+                    <strong>
+                      {padCount(
+                        orders.filter(
+                          (order) =>
+                            order.status !== "delivered" &&
+                            order.status !== "cancelled" &&
+                            order.status !== "canceled" &&
+                            order.payment_status !== "refunded",
+                        ).length,
+                      )}
+                    </strong>
+                  </article>
+                  <article className="dash-stat">
+                    <PackageIcon size={18} />
+                    <span>Delivered</span>
+                    <strong>{padCount(orders.filter((order) => order.status === "delivered").length)}</strong>
+                  </article>
+                </div>
+                <section className="dash-recent">
+                  <header className="dash-recent__head">
+                    <h2>Recent orders</h2>
+                    <button type="button" onClick={() => setTab("orders")}>
+                      View all
+                    </button>
+                  </header>
+                  {orders.length === 0 ? (
+                    <p className="dash-recent__empty">You have no orders yet.</p>
+                  ) : (
+                    <ul>
+                      {orders.slice(0, 3).map((order) => {
+                        const pill = orderPill(order);
+                        const ref = formatOrderNumber(order.order_number, order.id);
+                        return (
+                          <li key={order.id}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenOrderId(order.id);
+                                setTab("orders");
+                              }}
+                            >
+                              <span>
+                                <strong>{ref}</strong>
+                                <time dateTime={order.created_at}>{dashboardDate(order.created_at)}</time>
+                              </span>
+                              <span className={`dash-recent__status dash-recent__status--${pill.tone}`}>
+                                {pill.label}
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="m9 6 6 6-6 6" />
+                                </svg>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </section>
+              </>
+            )}
           </section>
         )}
 
