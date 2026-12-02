@@ -196,6 +196,7 @@ export default function ProfilePage() {
 
   const profileName = [user.profile?.full_name, user.profile?.name].find((value) => typeof value === "string" && value.trim());
   const displayName = typeof profileName === "string" ? profileName.trim() : user.email?.split("@")[0] || "Customer";
+  const latestOrder = orders[0];
 
   return (
     <div className="container section account-layout">
@@ -268,10 +269,44 @@ export default function ProfilePage() {
               <h1>Dashboard</h1>
               <p>Welcome back, Admin. Manage your shopping experience.</p>
             </header>
+            <nav className="dash-quick" aria-label="Account shortcuts">
+              <button type="button" onClick={() => setTab("orders")}>Orders</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setReturnOrderId(null);
+                  setTab("returns");
+                }}
+              >
+                Returns
+              </button>
+              <button type="button" onClick={() => setTab("wishlist")}>Wishlist</button>
+              <button type="button" onClick={() => setTab("account")}>Account settings</button>
+            </nav>
             {pending ? (
               <div className="loader" />
             ) : (
               <>
+                {latestOrder && (
+                  <section className="dash-track" aria-label="Latest order">
+                    <header>
+                      <h2>Latest order</h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenOrderId(latestOrder.id);
+                          setTab("orders");
+                        }}
+                      >
+                        Track
+                      </button>
+                    </header>
+                    <p>
+                      {formatOrderNumber(latestOrder.order_number, latestOrder.id)} · {dashboardDate(latestOrder.created_at)} · {orderPill(latestOrder).label}
+                    </p>
+                    <OrderStatusTracker status={latestOrder.status} placedLabel={dashboardDate(latestOrder.created_at)} />
+                  </section>
+                )}
                 <div className="dash-stats">
                   <article className="dash-stat">
                     <BagIcon size={18} />

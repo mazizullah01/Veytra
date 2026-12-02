@@ -30,6 +30,7 @@ export function useToast() {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  // Add a new toast notification with a unique ID and a default title.
   const push = useCallback((input: ToastInput) => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [
