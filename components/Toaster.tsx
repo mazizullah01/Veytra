@@ -42,6 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     }, 3200);
   }, []);
 
+  // Render active toast notifications with success icons, titles, and messages.
   return (
     <ToastContext.Provider value={push}>
       {children}
