@@ -13,6 +13,9 @@ export default function AddToCart({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
+
+  // Validate the selected size, add the product to the cart,
+// and display a confirmation toast with the selected size and q
   const handleAdd = () => {
     if (!size) {
       setError("Please select your preferred size before adding to cart.");      return;
