@@ -4009,8 +4009,6 @@ body.checkout-mode main {
     font-size: 1.7rem;
   }
 }
-.review-list { list-style: none; padding: 0; margin: 0 0 var(--space-5); }
-
 /* SECTION: Status badges, modal, payment option, order cards ------------- */
 .status-badge {
   display: inline-flex;
@@ -4904,11 +4902,6 @@ body.checkout-mode main {
   }
   .order-tracker:not(.order-tracker--confirm) .order-tracker__label { margin-top: 0; }
 }
-.review-list li {
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--line);
-}
-.review-form { max-width: 32rem; }
 @media (max-width: 900px) {
   .admin-filters,
   .admin-metrics { grid-template-columns: 1fr 1fr; }

@@ -8,12 +8,39 @@ export async function GET(request: Request) {
     const admin = serviceAdmin();
     const { data, error } = await admin.database
       .from("product_reviews")
-      .select("id,product_id,rating,body,created_at")
+      .select("id,user_id,rating,body,created_at")
       .eq("product_id", productId)
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw new AdminError("Unable to load reviews.", 502);
-    return Response.json({ reviews: data ?? [] });
+    const rows = (data ?? []) as { id: string; user_id: string; rating: number; body: string; created_at: string }[];
+    const names = new Map<string, { author: string; avatar: string | null }>();
+    const ids = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
+    if (ids.length) {
+      try {
+        const profiles = await admin.database.from("profiles").select("id,full_name,name,avatar_url").in("id", ids);
+        if (!profiles.error) {
+          for (const profile of (profiles.data ?? []) as { id: string; full_name?: string; name?: string; avatar_url?: string }[]) {
+            const author = [profile.full_name, profile.name].find((value) => typeof value === "string" && value.trim());
+            if (typeof author === "string") {
+              names.set(profile.id, { author: author.trim(), avatar: profile.avatar_url || null });
+            }
+          }
+        }
+      } catch {
+        // Names are optional. Reviews still render when profiles are unavailable.
+      }
+    }
+    return Response.json({
+      reviews: rows.map((row) => ({
+        id: row.id,
+        rating: row.rating,
+        body: row.body,
+        created_at: row.created_at,
+        author: names.get(row.user_id)?.author ?? null,
+        avatar: names.get(row.user_id)?.avatar ?? null,
+      })),
+    });
   } catch (error) {
     return adminFailure(error);
   }
