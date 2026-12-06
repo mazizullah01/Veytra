@@ -89,7 +89,7 @@
 }
 
 .reviews-glyph.is-on {
-  color: #16130f;
+  color: #d4a017;
 }
 
 .reviews-bars {
@@ -113,7 +113,7 @@
   height: 12px;
   max-width: 12px;
   max-height: 12px;
-  color: #16130f;
+  color: #d4a017;
 }
 
 .reviews-bars__track {
@@ -127,7 +127,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #16130f;
+  background: #d4a017;
 }
 
 .reviews-bars__pct {
@@ -162,12 +162,18 @@
 }
 
 .reviews-form legend,
-.reviews-form label span {
+.reviews-form label > span {
   display: block;
   margin-bottom: 0.4rem;
   font-size: 0.92rem;
   font-weight: 650;
   color: #1c1917;
+}
+
+.reviews-form legend span,
+.reviews-form label > span span {
+  display: inline;
+  margin: 0;
 }
 
 .reviews-form label {
@@ -192,8 +198,9 @@
   max-height: 20px;
 }
 
-.reviews-picker button.is-on {
-  color: #16130f;
+.reviews-picker button.is-on,
+.reviews-picker button.is-on .reviews-glyph {
+  color: #d4a017;
 }
 
 .reviews-form textarea {

@@ -238,7 +238,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
                     aria-checked={rating === value}
                     aria-label={`${value} star${value === 1 ? "" : "s"}`}
                     className={value <= rating ? "is-on" : undefined}
-                    onClick={() => setRating(value)}
+                    onClick={() => setRating((current) => (current === value ? 0 : value))}
                   >
                     <StarGlyph filled={value <= rating} size={20} />
                   </button>
