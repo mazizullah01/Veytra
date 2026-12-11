@@ -33,6 +33,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           router.replace("/");
         }
       });
+    
+    // Prevent state updates after unmounting.
     return () => {
       active = false;
     };
